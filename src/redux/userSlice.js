@@ -37,6 +37,29 @@ export const fetchUserProfile = createAsyncThunk(
   }
 )
 
+
+export const updateUserName = createAsyncThunk(
+  'user/updateUserName',
+  async (userName, { getState, rejectWithValue}) => {
+    const token = getState().user.token
+    const response = await fetch('http://localhost:3001/api/v1/user/profile', {
+      method: 'PUT',
+      headers: {
+        'Content-Type' : 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ userName }),
+    })
+    const data = await response.json()
+
+    if (!response.ok) {
+      return rejectWithValue(data.message)
+    }
+    return data.body
+  }
+)
+
+
 // 2. L'état initial
 const initialState = {
   token: null,
@@ -75,6 +98,12 @@ const userSlice = createSlice({
         state.user = action.payload
       })
       .addCase(fetchUserProfile.rejected, (state, action) => {
+        state.error = action.payload
+      })
+      .addCase(updateUserName.fulfilled, (state, action) => {
+        state.user.userName = action.payload.userName
+      })
+      .addCase(updateUserName.rejected, (state, action) => {
         state.error = action.payload
       })
   },
